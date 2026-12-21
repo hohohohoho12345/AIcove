@@ -1,1 +1,55 @@
 
+name: Android debug APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - desktop-pet
+    paths:
+      - "apps/aicove_flutter/**"
+      - ".github/workflows/android-debug.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-debug-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.44.6
+          channel: stable
+          cache: true
+
+      - name: Resolve dependencies
+        working-directory: apps/aicove_flutter
+        run: flutter pub get
+
+      - name: Build isolated Android debug APK
+        working-directory: apps/aicove_flutter
+        run: flutter build apk --debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AIcove-BigFish-Android-debug
+          path: apps/aicove_flutter/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
