@@ -48,7 +48,7 @@ class MainActivity : FlutterActivity() {
         }
     }
     private fun attachPetOverlayChannel(flutterEngine: FlutterEngine) {
-    MethodChannel(
+        MethodChannel(
         flutterEngine.dartExecutor.binaryMessenger,
         "aicove/pet_overlay"
     ).setMethodCallHandler { call, result ->
