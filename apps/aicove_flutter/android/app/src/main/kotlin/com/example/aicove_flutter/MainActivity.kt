@@ -47,7 +47,7 @@ class MainActivity : FlutterActivity() {
             window.attributes = params
         }
     }
-private fun attachPetOverlayChannel(flutterEngine: FlutterEngine) {
+    private fun attachPetOverlayChannel(flutterEngine: FlutterEngine) {
     MethodChannel(
         flutterEngine.dartExecutor.binaryMessenger,
         "aicove/pet_overlay"
@@ -109,6 +109,7 @@ private fun attachPetOverlayChannel(flutterEngine: FlutterEngine) {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        attachPetOverlayChannel(flutterEngine)
 
         displayRateChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "aicove/display_rate")
             .apply {
