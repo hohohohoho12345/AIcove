@@ -1,6 +1,7 @@
 package com.example.aicove_flutter
 
 import android.content.Intent
+import android.net.Uri
 import android.content.ActivityNotFoundException
 import android.os.Build
 import android.os.Bundle
@@ -46,6 +47,65 @@ class MainActivity : FlutterActivity() {
             window.attributes = params
         }
     }
+private fun attachPetOverlayChannel(flutterEngine: FlutterEngine) {
+    MethodChannel(
+        flutterEngine.dartExecutor.binaryMessenger,
+        "aicove/pet_overlay"
+    ).setMethodCallHandler { call, result ->
+        when (call.method) {
+            "hasPermission" -> {
+                result.success(
+                    Build.VERSION.SDK_INT < Build.VERSION_CODES.M ||
+                        Settings.canDrawOverlays(this)
+                )
+            }
+
+            "requestPermission" -> {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+                    !Settings.canDrawOverlays(this)
+                ) {
+                    val intent = Intent(
+                        Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:$packageName")
+                    )
+                    startActivity(intent)
+                }
+                result.success(null)
+            }
+
+            "start" -> {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+                    !Settings.canDrawOverlays(this)
+                ) {
+                    result.error(
+                        "overlay_permission_required",
+                        "請先允許 AIcove 顯示在其他應用程式上層",
+                        null
+                    )
+                } else {
+                    val intent = Intent(this, PetOverlayService::class.java)
+                        .setAction(PetOverlayService.ACTION_START)
+
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        startForegroundService(intent)
+                    } else {
+                        startService(intent)
+                    }
+                    result.success(null)
+                }
+            }
+
+            "stop" -> {
+                val intent = Intent(this, PetOverlayService::class.java)
+                    .setAction(PetOverlayService.ACTION_STOP)
+                startService(intent)
+                result.success(null)
+            }
+
+            else -> result.notImplemented()
+        }
+    }
+}
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
