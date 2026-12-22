@@ -16,6 +16,7 @@ import '../../debug/pages/debug_center_page.dart';
 import 'chat_plugin_settings_page.dart';
 import 'model_list_page.dart';
 import 'ui_settings_page.dart';
+import 'bigfish_pet_settings_page.dart';
 
 /// 窄屏与宽屏左侧共用的设置根页。
 class SettingsPage extends StatelessWidget {
@@ -47,9 +48,15 @@ class _SettingsContentState extends ConsumerState<SettingsContent> {
   static const double _outerInset = MoeSettingsLayout.inset;
   static const double _innerInset = 16;
 
+  
   static const _entries = [
     (label: '模型', icon: Icons.layers_rounded, page: ModelListPage()),
     (label: '通用', icon: Icons.tune_rounded, page: UiSettingsPage()),
+    (
+      label: '大肥魚桌寵',
+      icon: Icons.pets_rounded,
+      page: BigFishPetSettingsPage(),
+    ),
     (
       label: '插件',
       icon: Icons.extension_rounded,
