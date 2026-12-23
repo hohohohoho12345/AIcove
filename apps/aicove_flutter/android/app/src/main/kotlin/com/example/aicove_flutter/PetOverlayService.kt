@@ -1,3 +1,4 @@
+
 package com.example.aicove_flutter
 
 import android.app.Notification
@@ -10,7 +11,6 @@ import android.os.Build
 import android.os.IBinder
 import android.view.Gravity
 import android.view.MotionEvent
-import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
 import android.widget.ImageView
@@ -21,9 +21,20 @@ class PetOverlayService : Service() {
     companion object {
         const val ACTION_START = "com.example.aicove_flutter.PET_START"
         const val ACTION_STOP = "com.example.aicove_flutter.PET_STOP"
+        const val ACTION_RESIZE = "com.example.aicove_flutter.PET_RESIZE"
+        const val EXTRA_WIDTH_DP = "pet_width_dp"
 
         private const val CHANNEL_ID = "aicove_pet_overlay"
         private const val NOTIFICATION_ID = 1002
+        private const val PREFS_NAME = "bigfish_pet_settings"
+        private const val KEY_WIDTH_DP = "pet_width_dp"
+        private const val DEFAULT_WIDTH_DP = 140
+        private const val MIN_WIDTH_DP = 70
+        private const val MAX_WIDTH_DP = 280
+
+        @Volatile
+        var isRunning: Boolean = false
+            private set
     }
 
     private lateinit var windowManager: WindowManager
@@ -36,8 +47,11 @@ class PetOverlayService : Service() {
     private var touchY = 0f
     private var isDragging = false
 
-    private val petWidthDp = 140
-    private val petHeightDp = 200
+    private fun savedWidthDp(): Int {
+        return getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+            .getInt(KEY_WIDTH_DP, DEFAULT_WIDTH_DP)
+            .coerceIn(MIN_WIDTH_DP, MAX_WIDTH_DP)
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -54,6 +68,15 @@ class PetOverlayService : Service() {
             ACTION_STOP -> {
                 stopPet()
                 return START_NOT_STICKY
+            }
+
+            ACTION_RESIZE -> {
+                val widthDp = intent.getIntExtra(
+                    EXTRA_WIDTH_DP,
+                    savedWidthDp()
+                )
+                resizePet(widthDp)
+                return START_STICKY
             }
 
             ACTION_START -> {
@@ -73,9 +96,10 @@ class PetOverlayService : Service() {
     private fun showPet() {
         if (petView != null) return
 
+        val widthDp = savedWidthDp()
         val density = resources.displayMetrics.density
-        val width = (petWidthDp * density).toInt()
-        val height = (petHeightDp * density).toInt()
+        val width = (widthDp * density).toInt()
+        val height = (widthDp * (1288f / 900f) * density).toInt()
 
         val imageView = ImageView(this).apply {
             setImageResource(R.drawable.pet_bigfish)
@@ -116,8 +140,8 @@ class PetOverlayService : Service() {
                 MotionEvent.ACTION_MOVE -> {
                     val dx = event.rawX - touchX
                     val dy = event.rawY - touchY
-
-                    val touchSlop = ViewConfiguration.get(this).scaledTouchSlop
+                    val touchSlop =
+                        ViewConfiguration.get(this).scaledTouchSlop
 
                     if (abs(dx) > touchSlop || abs(dy) > touchSlop) {
                         isDragging = true
@@ -150,9 +174,34 @@ class PetOverlayService : Service() {
             windowManager.addView(imageView, params)
             petView = imageView
             layoutParams = params
+            isRunning = true
         } catch (_: Exception) {
             petView = null
             layoutParams = null
+            isRunning = false
+        }
+    }
+
+    private fun resizePet(requestedWidthDp: Int) {
+        val widthDp = requestedWidthDp.coerceIn(MIN_WIDTH_DP, MAX_WIDTH_DP)
+
+        getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+            .edit()
+            .putInt(KEY_WIDTH_DP, widthDp)
+            .apply()
+
+        val params = layoutParams ?: return
+        val density = resources.displayMetrics.density
+
+        params.width = (widthDp * density).toInt()
+        params.height =
+            (widthDp * (1288f / 900f) * density).toInt()
+
+        petView?.let {
+            try {
+                windowManager.updateViewLayout(it, params)
+            } catch (_: Exception) {
+            }
         }
     }
 
@@ -174,6 +223,7 @@ class PetOverlayService : Service() {
 
         petView = null
         layoutParams = null
+        isRunning = false
 
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()
@@ -218,6 +268,7 @@ class PetOverlayService : Service() {
         }
         petView = null
         layoutParams = null
+        isRunning = false
         super.onDestroy()
     }
 }
