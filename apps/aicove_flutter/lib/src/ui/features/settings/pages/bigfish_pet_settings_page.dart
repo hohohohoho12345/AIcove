@@ -48,7 +48,7 @@ class _BigFishPetSettingsPageState extends State<BigFishPetSettingsPage>
       final width = await _channel.invokeMethod<int>('getSize') ?? 140;
       if (!mounted) return;
       setState(() {
-        _petWidthDp = width.toDouble().clamp(70.0, 280.0);
+_petWidthDp = width.toDouble().clamp(40.0, 280.0);
       });
     } on PlatformException catch (e) {
       if (!mounted) return;
@@ -274,10 +274,10 @@ class _BigFishPetSettingsPageState extends State<BigFishPetSettingsPage>
                     Text('桌寵大小', style: theme.textTheme.titleMedium),
                     const SizedBox(height: 8),
                     Text('寬度：${_petWidthDp.round()} dp'),
-                    Slider(
-                      min: 70,
-                      max: 280,
-                      divisions: 42,
+Slider(
+  min: 40,
+  max: 280,
+  divisions: 48,
                       value: _petWidthDp,
                       label: '${_petWidthDp.round()} dp',
                       onChanged: (value) {
