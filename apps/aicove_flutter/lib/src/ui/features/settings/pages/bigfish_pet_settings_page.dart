@@ -265,6 +265,36 @@ class _BigFishPetSettingsPageState extends State<BigFishPetSettingsPage>
                 ),
               ),
             ),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('桌寵大小', style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 8),
+                    Text('寬度：${_petWidthDp.round()} dp'),
+                    Slider(
+                      min: 70,
+                      max: 280,
+                      divisions: 42,
+                      value: _petWidthDp,
+                      label: '${_petWidthDp.round()} dp',
+                      onChanged: (value) {
+                        setState(() {
+                          _petWidthDp = value;
+                        });
+                      },
+                      onChangeEnd: _savePetSize,
+                    ),
+                    const Text(
+                      '調整大肥魚在手機畫面上的顯示大小。',
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
             const SizedBox(height: 14),
             Card(
               child: Padding(
