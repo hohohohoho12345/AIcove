@@ -295,7 +295,6 @@ class _BigFishPetSettingsPageState extends State<BigFishPetSettingsPage>
               ),
             ),
             const SizedBox(height: 14),
-            const SizedBox(height: 14),
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(18),
