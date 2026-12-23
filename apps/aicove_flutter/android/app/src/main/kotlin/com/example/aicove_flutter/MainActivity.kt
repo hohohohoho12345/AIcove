@@ -119,10 +119,10 @@ class MainActivity : FlutterActivity() {
                         null
                     )
 
-                if (widthDp !in 70..280) {
+                if (widthDp !in 40..280) {
                     return@setMethodCallHandler result.error(
                         "invalid_size",
-                        "尺寸必須介於 70 到 280",
+                        "尺寸必須介於 40 到 280",
                         null
                     )
                 }
