@@ -76,6 +76,12 @@ class PetOverlayService : Service() {
                     savedWidthDp()
                 )
                 resizePet(widthDp)
+
+                if (!isRunning) {
+                    stopSelf()
+                    return START_NOT_STICKY
+                }
+
                 return START_STICKY
             }
 
