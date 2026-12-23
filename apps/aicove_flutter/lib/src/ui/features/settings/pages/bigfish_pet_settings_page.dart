@@ -18,6 +18,7 @@ class _BigFishPetSettingsPageState extends State<BigFishPetSettingsPage>
   bool _isRunning = false;
   bool _busy = false;
   String? _error;
+  double _petWidthDp = 140;
 
   bool get _isAndroid => defaultTargetPlatform == TargetPlatform.android;
 
@@ -26,6 +27,7 @@ class _BigFishPetSettingsPageState extends State<BigFishPetSettingsPage>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _refreshPermission();
+    _loadPetSize();
   }
 
   @override
