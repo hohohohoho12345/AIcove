@@ -102,6 +102,46 @@ class MainActivity : FlutterActivity() {
                 result.success(null)
             }
 
+            "getSize" -> {
+                val widthDp = getSharedPreferences(
+                    "bigfish_pet_settings",
+                    MODE_PRIVATE
+                ).getInt("pet_width_dp", 140)
+
+                result.success(widthDp)
+            }
+
+            "setSize" -> {
+                val widthDp = call.argument<Int>("widthDp")
+                    ?: return@setMethodCallHandler result.error(
+                        "bad_args",
+                        "缺少 widthDp",
+                        null
+                    )
+
+                if (widthDp !in 70..280) {
+                    return@setMethodCallHandler result.error(
+                        "invalid_size",
+                        "尺寸必須介於 70 到 280",
+                        null
+                    )
+                }
+
+                getSharedPreferences(
+                    "bigfish_pet_settings",
+                    MODE_PRIVATE
+                ).edit()
+                    .putInt("pet_width_dp", widthDp)
+                    .apply()
+
+                val intent = Intent(this, PetOverlayService::class.java)
+                    .setAction(PetOverlayService.ACTION_RESIZE)
+                    .putExtra(PetOverlayService.EXTRA_WIDTH_DP, widthDp)
+
+                startService(intent)
+                result.success(null)
+            }
+
             else -> result.notImplemented()
         }
     }
