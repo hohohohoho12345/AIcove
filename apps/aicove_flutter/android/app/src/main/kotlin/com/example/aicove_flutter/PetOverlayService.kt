@@ -29,7 +29,7 @@ class PetOverlayService : Service() {
         private const val PREFS_NAME = "bigfish_pet_settings"
         private const val KEY_WIDTH_DP = "pet_width_dp"
         private const val DEFAULT_WIDTH_DP = 140
-        private const val MIN_WIDTH_DP = 70
+        private const val MIN_WIDTH_DP = 40
         private const val MAX_WIDTH_DP = 280
 
         @Volatile
