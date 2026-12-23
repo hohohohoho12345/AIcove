@@ -42,6 +42,38 @@ class _BigFishPetSettingsPageState extends State<BigFishPetSettingsPage>
       _refreshPermission();
     }
   }
+  Future<void> _loadPetSize() async {
+    if (!_isAndroid) return;
+    try {
+      final width = await _channel.invokeMethod<int>('getSize') ?? 140;
+      if (!mounted) return;
+      setState(() {
+        _petWidthDp = width.toDouble().clamp(70.0, 280.0);
+      });
+    } on PlatformException catch (e) {
+      if (!mounted) return;
+      setState(() => _error = e.message ?? '讀取桌寵尺寸失敗');
+    } on MissingPluginException {
+      if (!mounted) return;
+      setState(() => _error = '目前安裝版本尚未包含尺寸設定功能，請重新建置 APK。');
+    }
+  }
+
+  Future<void> _savePetSize(double value) async {
+    final widthDp = value.round();
+    try {
+      await _channel.invokeMethod<void>(
+        'setSize',
+        <String, dynamic>{'widthDp': widthDp},
+      );
+    } on PlatformException catch (e) {
+      if (!mounted) return;
+      setState(() => _error = e.message ?? '調整桌寵尺寸失敗');
+    } on MissingPluginException {
+      if (!mounted) return;
+      setState(() => _error = '目前安裝版本尚未包含尺寸設定功能，請重新建置 APK。');
+    }
+  }
 
   Future<void> _refreshPermission() async {
     if (!_isAndroid) return;
