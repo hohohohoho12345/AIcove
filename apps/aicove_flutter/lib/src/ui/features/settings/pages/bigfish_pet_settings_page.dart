@@ -19,6 +19,7 @@ class _BigFishPetSettingsPageState extends State<BigFishPetSettingsPage>
   bool _busy = false;
   String? _error;
   double _petWidthDp = 140;
+  List<Map<String, dynamic>> _petAssets = [];
 
   bool get _isAndroid => defaultTargetPlatform == TargetPlatform.android;
 
