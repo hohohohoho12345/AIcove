@@ -17,6 +17,9 @@ class MainActivity : FlutterActivity() {
     private var keepAliveChannel: MethodChannel? = null
     private var displayRateChannel: MethodChannel? = null
     private var pendingPetAssetPickResult: MethodChannel.Result? = null
+    companion object {
+        private const val PET_ASSET_PICK_REQUEST = 7301
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
