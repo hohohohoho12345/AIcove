@@ -16,6 +16,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private var keepAliveChannel: MethodChannel? = null
     private var displayRateChannel: MethodChannel? = null
+    private var pendingPetAssetPickResult: MethodChannel.Result? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
