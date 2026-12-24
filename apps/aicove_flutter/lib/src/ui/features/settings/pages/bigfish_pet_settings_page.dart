@@ -170,6 +170,46 @@ _petWidthDp = width.toDouble().clamp(40.0, 280.0);
       if (mounted) setState(() => _busy = false);
     }
   }
+  Future<void> _importPetAssets() async {
+    if (!_isAndroid || _busy) return;
+
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+
+    try {
+      final result =
+          await _channel.invokeMethod<List<dynamic>>('pickPetAssets');
+
+      final imported = (result ?? [])
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList();
+
+      if (!mounted) return;
+
+      setState(() {
+        _petAssets.addAll(imported);
+      });
+
+      _showMessage(
+        imported.isEmpty
+            ? '沒有匯入素材'
+            : '成功匯入 ${imported.length} 個素材',
+      );
+    } on PlatformException catch (e) {
+      if (!mounted) return;
+      setState(() => _error = e.message ?? '素材匯入失敗');
+    } on MissingPluginException {
+      if (!mounted) return;
+      setState(() => _error = '目前 APK 尚未包含素材匯入功能，請重新建置。');
+    } finally {
+      if (mounted) {
+        setState(() => _busy = false);
+      }
+    }
+  }
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context)
