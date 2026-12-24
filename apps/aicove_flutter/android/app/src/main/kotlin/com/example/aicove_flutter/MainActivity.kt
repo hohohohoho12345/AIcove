@@ -145,6 +145,31 @@ class MainActivity : FlutterActivity() {
                 startService(intent)
                 result.success(null)
             }
+            "pickPetAssets" -> {
+                if (pendingPetAssetPickResult != null) {
+                    result.error("busy", "已有素材選取程序正在進行", null)
+                } else {
+                    pendingPetAssetPickResult = result
+
+                    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "image/*"
+                        putExtra(Intent.EXTRA_MIME_TYPES, arrayOf(
+                            "image/png",
+                            "image/gif",
+                            "image/webp"
+                        ))
+                        putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                    }
+
+                    try {
+                        startActivityForResult(intent, PET_ASSET_PICK_REQUEST)
+                    } catch (e: Exception) {
+                        pendingPetAssetPickResult = null
+                        result.error("picker_failed", "無法開啟檔案選擇器", null)
+                    }
+                }
+            }
 
             else -> result.notImplemented()
         }
