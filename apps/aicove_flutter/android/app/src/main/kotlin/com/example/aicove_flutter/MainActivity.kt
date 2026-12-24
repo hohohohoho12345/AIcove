@@ -175,6 +175,79 @@ class MainActivity : FlutterActivity() {
         }
     }
 }
+    @Suppress("DEPRECATION")
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?
+    ) {
+        super.onActivityResult(requestCode, resultCode, data)
+
+        if (requestCode != PET_ASSET_PICK_REQUEST) return
+
+        val pending = pendingPetAssetPickResult ?: return
+        pendingPetAssetPickResult = null
+
+        if (resultCode != RESULT_OK || data == null) {
+            pending.success(emptyList<Map<String, Any>>())
+            return
+        }
+
+        try {
+            val selectedUris = mutableListOf<Uri>()
+            val clipData = data.clipData
+
+            if (clipData != null) {
+                for (i in 0 until clipData.itemCount) {
+                    selectedUris.add(clipData.getItemAt(i).uri)
+                }
+            } else {
+                data.data?.let { selectedUris.add(it) }
+            }
+
+            val assetDir = File(filesDir, "pet_assets")
+            if (!assetDir.exists()) assetDir.mkdirs()
+
+            val savedAssets = mutableListOf<Map<String, Any>>()
+
+            for (uri in selectedUris) {
+                val mimeType = contentResolver.getType(uri) ?: continue
+                val extension = when (mimeType.lowercase()) {
+                    "image/png" -> "png"
+                    "image/gif" -> "gif"
+                    "image/webp" -> "webp"
+                    else -> continue
+                }
+
+                val fileName = "${java.util.UUID.randomUUID()}.$extension"
+                val outputFile = File(assetDir, fileName)
+
+                try {
+                    val input = contentResolver.openInputStream(uri) ?: continue
+                    input.use { source ->
+                        outputFile.outputStream().use { target ->
+                            source.copyTo(target)
+                        }
+                    }
+
+                    savedAssets.add(
+                        mapOf(
+                            "name" to fileName,
+                            "path" to outputFile.absolutePath,
+                            "mimeType" to mimeType,
+                            "size" to outputFile.length()
+                        )
+                    )
+                } catch (e: Exception) {
+                    outputFile.delete()
+                }
+            }
+
+            pending.success(savedAssets)
+        } catch (e: Exception) {
+            pending.error("import_failed", "素材匯入失敗", null)
+        }
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
