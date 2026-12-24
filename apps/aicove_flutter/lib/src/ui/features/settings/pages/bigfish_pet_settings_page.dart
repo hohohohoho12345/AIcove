@@ -312,6 +312,57 @@ _petWidthDp = width.toDouble().clamp(40.0, 280.0);
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    Text('桌寵素材庫', style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 8),
+                    Text('已匯入 ${_petAssets.length} 個素材'),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: !_isAndroid || _busy
+                            ? null
+                            : _importPetAssets,
+                        icon: const Icon(Icons.add_photo_alternate_rounded),
+                        label: const Text('匯入 PNG / GIF / WebP'),
+                      ),
+                    ),
+                    if (_petAssets.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      ..._petAssets.map(
+                        (asset) => ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.image_rounded),
+                          title: Text(
+                            asset['name']?.toString() ?? '未命名素材',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          subtitle: Text(
+                            '${asset['mimeType'] ?? '未知格式'} · '
+                            '${((asset['size'] as num?)?.toInt() ?? 0) ~/ 1024} KB',
+                          ),
+                        ),
+                      ),
+                    ] else ...[
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: Text('尚未匯入素材。'),
+                      ),
+                    ],
+                    Text(
+                      '匯入的素材會儲存在 AIcove 私有資料夾中。',
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text('桌寵大小', style: theme.textTheme.titleMedium),
                     const SizedBox(height: 8),
                     Text('寬度：${_petWidthDp.round()} dp'),
